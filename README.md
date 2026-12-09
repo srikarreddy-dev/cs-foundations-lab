@@ -1,77 +1,62 @@
 # CS Foundations Lab
 
-> This is an AI-assisted portfolio project. Implemented capabilities and planned work are identified separately below.
+[![CI](https://github.com/srikarreddy-dev/cs-foundations-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/srikarreddy-dev/cs-foundations-lab/actions/workflows/ci.yml)
 
-**A hands-on computer science laboratory in C: data structures, algorithms, and Unix process control.**
+**A C11 systems and algorithms laboratory: data structures, graphs, memory allocation, and a POSIX educational shell.**
 
-This repository keeps foundational work intentionally visible. Each module is small enough to inspect, test, and benchmark, while the mini-shell connects operating-systems concepts to a practical tool.
+AI-assisted portfolio project. Version 1.0.0 defines a documented educational scope rather than a production shell or memory allocator.
 
-> **Status:** Initial lab release. The current tested modules are a dynamic integer vector, binary search, merge sort, and a POSIX mini-shell with pipelines and basic redirection.
+## Build and demonstrate
 
-## Modules
+Requires a C11 compiler, Make, POSIX/Linux environment and Python 3 for shell integration tests.
 
-| Module | Concepts | Status |
-|---|---|---|
-| Dynamic vector | Allocation, capacity growth, overflow checks | Implemented |
-| Binary search | Sorted-array search, logarithmic complexity | Implemented |
-| Merge sort | Divide and conquer, stable merge | Implemented |
-| `cshell` | `fork`, `execvp`, `waitpid`, pipes, `dup2`, redirection, built-ins | Initial implementation |
-| Linked list / stack / queue | Pointer ownership and invariants | Planned |
-| Trees and graph algorithms | Traversal, shortest paths, complexity | Planned |
-| Memory allocator | Free lists, alignment, fragmentation | Planned |
+    make all
+    make sanitize CC=clang
+    make bench
+    ./build/cshell
 
-## Build and test
+## Implemented modules
 
-Requires a C11 compiler and POSIX environment for the shell.
+| Module | Concepts |
+|---|---|
+| Vector, stack | Checked capacity growth, amortized append, LIFO |
+| Linked list, queue | Ownership, head/tail invariants, ring-buffer wraparound |
+| Hash map | Open addressing, tombstones, rehashing |
+| Binary search tree | Insert, lookup, deletion, iterative teardown |
+| Binary search and merge sort | Logarithmic lookup, divide and conquer |
+| Graph algorithms | BFS, iterative DFS, Dijkstra, topological ordering and cycle detection |
+| Arena allocator | Aligned first-fit, split/coalesce, fragmentation statistics |
+| Mini-shell | Quoting, pipes, redirection, process groups, background jobs and foreground terminal handoff |
 
-```bash
-git clone https://github.com/srikarreddy-dev/cs-foundations-lab.git
-cd cs-foundations-lab
-make all
-```
+## Shell example
 
-## Run the shell
+    printf 'one\ntwo\n' | wc -l
+    echo hello > greeting.txt
+    echo again >> greeting.txt
+    cat < greeting.txt
+    sleep 30 &
+    jobs
+    fg %1
+    exit
 
-```bash
-./build/cshell
-```
+Job numbers depend on previous commands. Use jobs to find the active ID. Interactive terminal Ctrl-Z stops a foreground group, bg %N continues it in the background, fg %N resumes it in the foreground, and Ctrl-C interrupts the foreground group. wait waits for running tracked jobs (stopped jobs are not resumed). On exit, remaining tracked child groups are killed and reaped.
 
-Examples:
+## Verification
 
-```text
-cshell> printf 'one\\ntwo\\n' | wc -l
-2
-cshell> echo hello > greeting.txt
-cshell> cat < greeting.txt
-hello
-cshell> echo again >> greeting.txt
-cshell> cat greeting.txt
-hello
-again
-cshell> cd /tmp
-cshell> exit
-```
+- Existing vector/search/sort tests.
+- 20,000 seeded hash/BST operations compared to a reference array.
+- BFS/DFS fixtures, cycle detection, and Dijkstra cross-checked against Bellman-Ford on seeded graphs.
+- 10,000 seeded arena allocation/release operations with payload checks.
+- Scripted shell pipeline/redirection and actual PTY stop/resume/interrupt integration tests.
+- GCC and Clang CI, strict warnings, AddressSanitizer and UndefinedBehaviorSanitizer.
+- Benchmark JSON artifacts, with compiler and OS recorded in workflow logs.
 
-The shell currently supports simple single/double-quoted tokens, pipelines, input redirection (`<`), output redirection (`>`), append redirection (`>>`), `cd`, and `exit`. It does not implement the full POSIX shell grammar, environment expansion, globbing, command substitution, background jobs, or signal/job control.
+## Complexity and constraints
 
-## Complexity notes
+Vector append amortized O(1); stack push/pop amortized O(1); queue push/pop O(1); linked-list append O(1), removal O(n); hash expected O(1) with adversarial worst-case O(n); unbalanced BST operations O(h); binary search O(log n); merge sort O(n log n), O(n) auxiliary memory. Adjacency-matrix graph algorithms use O(V²) time and O(V²) storage. First-fit arena scans blocks in O(b) time, and release searches for the allocation before coalescing.
 
-- Dynamic vector append: amortized O(1), worst-case O(n) on growth.
-- Binary search: O(log n) time and O(1) auxiliary space.
-- Merge sort: O(n log n) time and O(n) auxiliary memory; stable for equal keys.
+See [module contracts](docs/contracts.md), [engineering case study](docs/case-study.md) and [changelog](CHANGELOG.md).
 
-## Roadmap
+The shell is not a full POSIX grammar: no expansions, globbing, command substitution, logical operators, scripting grammar or complete terminal-mode preservation for stopped jobs. The allocator is single-threaded, fixed-size, and not a drop-in malloc replacement. The graph is limited to 512 vertices. No production performance or security guarantees.
 
-- [x] Dynamic vector with checked growth
-- [x] Binary search
-- [x] Stable merge sort
-- [x] Process execution, pipes, and file redirection shell
-- [ ] Linked list, stack, queue, hash table, and binary search tree
-- [ ] BFS, DFS, Dijkstra, and topological sort
-- [ ] Shell signal handling and background job control
-- [ ] Custom memory allocator and fragmentation experiments
-- [ ] Benchmark harness with reproducible input distributions
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT license.
