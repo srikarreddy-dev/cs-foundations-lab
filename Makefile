@@ -29,3 +29,7 @@ sanitize:
 
 clean:
 	rm -rf $(BUILD)
+
+bench: | $(BUILD)
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(CORE) bench/benchmark.c -o $(BUILD)/benchmark
+	$(BUILD)/benchmark
