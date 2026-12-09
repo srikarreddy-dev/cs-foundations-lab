@@ -41,4 +41,13 @@ int graph_dfs(const Graph *graph, size_t start, IntVector *order);
 int graph_dijkstra(const Graph *graph, size_t start, int64_t *distance, size_t length);
 /* 0: success, 1: cycle, -1: invalid/allocation failure. */
 int graph_topological(const Graph *graph, IntVector *order);
+/* Fixed-size arena: aligned first-fit allocation, split and adjacent coalescing. */
+typedef struct ArenaBlock ArenaBlock;
+typedef struct { void *memory; size_t capacity; ArenaBlock *first; } Arena;
+typedef struct { size_t allocated, free_bytes, largest_free, blocks; } ArenaStats;
+int arena_init(Arena *arena, size_t bytes);
+void *arena_alloc(Arena *arena, size_t bytes);
+int arena_release(Arena *arena, void *pointer);
+ArenaStats arena_stats(const Arena *arena);
+void arena_destroy(Arena *arena);
 #endif
