@@ -9,6 +9,34 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
     steps:
       - uses: actions/checkout@v4
-      - run: make all
+        with:
+          persist-credentials: false
+      - run: make all CC=${{ matrix.compiler }}
+      - run: make bench CC=${{ matrix.compiler }}
+      - run: |
+          ./build/benchmark > build/benchmark.json
+          cat build/benchmark.json
+          ${{ matrix.compiler }} --version | head -n 1
+          uname -a
+          python3 -c 'import json; d=json.load(open("build/benchmark.json")); assert d["verified"] and d["coalesced_blocks"] == 1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundations-benchmark-${{ matrix.compiler }}
+          path: build/benchmark.json
+          if-no-files-found: error
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make sanitize CC=clang
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
