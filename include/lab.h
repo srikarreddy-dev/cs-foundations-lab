@@ -18,4 +18,17 @@ int queue_init(IntQueue *queue, size_t capacity);
 int queue_push(IntQueue *queue, int value);
 int queue_pop(IntQueue *queue, int *value);
 void queue_free(IntQueue *queue);
+typedef struct { int key, value; unsigned char state; } HashSlot;
+typedef struct { HashSlot *slots; size_t capacity, size, used; } IntHash;
+int hash_init(IntHash *map);
+int hash_put(IntHash *map, int key, int value);
+int hash_get(const IntHash *map, int key, int *value);
+int hash_remove(IntHash *map, int key);
+void hash_free(IntHash *map);
+
+typedef struct TreeNode { int key; struct TreeNode *left, *right; } TreeNode;
+int tree_insert(TreeNode **root, int key);
+int tree_contains(const TreeNode *root, int key);
+int tree_remove(TreeNode **root, int key);
+void tree_free(TreeNode **root);
 #endif
