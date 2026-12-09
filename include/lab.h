@@ -31,4 +31,14 @@ int tree_insert(TreeNode **root, int key);
 int tree_contains(const TreeNode *root, int key);
 int tree_remove(TreeNode **root, int key);
 void tree_free(TreeNode **root);
+/* Directed graph, adjacency matrix: -1 means absent; nonnegative weights allowed. */
+typedef struct { size_t n; int *weights; } Graph;
+int graph_init(Graph *graph, size_t vertices);
+int graph_edge(Graph *graph, size_t from, size_t to, int weight);
+void graph_free(Graph *graph);
+int graph_bfs(const Graph *graph, size_t start, IntVector *order);
+int graph_dfs(const Graph *graph, size_t start, IntVector *order);
+int graph_dijkstra(const Graph *graph, size_t start, int64_t *distance, size_t length);
+/* 0: success, 1: cycle, -1: invalid/allocation failure. */
+int graph_topological(const Graph *graph, IntVector *order);
 #endif
