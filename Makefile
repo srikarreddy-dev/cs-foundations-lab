@@ -15,6 +15,8 @@ test: | $(BUILD)
 	$(BUILD)/test_core
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(CORE) tests/test_lab.c -o $(BUILD)/test_lab
 	$(BUILD)/test_lab
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(CORE) tests/test_seeded_sort.c -o $(BUILD)/test_seeded_sort
+	$(BUILD)/test_seeded_sort
 
 shell: | $(BUILD)
 	$(CC) $(CFLAGS) src/minishell.c -o $(BUILD)/cshell
