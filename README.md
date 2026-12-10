@@ -1,5 +1,7 @@
 # CS Foundations Lab
 
+[Product guide and edition roadmap](docs/product-guide.md) — usage, limits and planned commercial tiers.
+
 [![CI](https://github.com/srikarreddy-dev/cs-foundations-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/srikarreddy-dev/cs-foundations-lab/actions/workflows/ci.yml)
 
 **A C11 systems and algorithms laboratory: data structures, graphs, memory allocation, and a POSIX educational shell.**
