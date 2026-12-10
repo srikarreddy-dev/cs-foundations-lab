@@ -20,7 +20,7 @@ The seeded exercise in `tests/test_seeded_sort.c` uses seed 42 and arrays of len
 | Edition | Scope | Release requirement |
 |---|---|---|
 | Community | Existing documented core | Available; version and limitations in README |
-| Pro | 256 seeded sort/search exercises; Configurable exercise catalogue and machine-readable correctness/performance reports | Preview available; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Pro | Seeded sort/search exercises and configurable JSON correctness report; extended exercise catalogue and performance reports | Preview available; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
 | Team | Shared curricula, reviewed fixtures and progress summaries | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
 | Enterprise | Isolated execution environment, controlled assessment data, accessibility and verified retention | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
 | Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
@@ -40,3 +40,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 - [ ] Confirm ownership and notices; obtain approval of commercial terms.
 - [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
 - [ ] Independently review and document support/security contact arrangements.
+
+## Configurable exercise report preview
+
+After `make test`, run `./build/test_seeded_sort 17 16`. It checks all lengths from 1 through 16 with seed 17 and emits a JSON correctness record on success. Supported seeds are unsigned 32-bit values; maximum length is 1–256. Invalid arguments exit 2; a failed assertion is a test failure. Run the same seed and compiler flags to reproduce a problem. This executable tests the bundled trusted algorithms, not arbitrary user-submitted code.
