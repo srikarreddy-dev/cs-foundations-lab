@@ -19,6 +19,7 @@ test: | $(BUILD)
 	$(BUILD)/test_seeded_sort
 	$(BUILD)/test_seeded_sort 17 16
 	! $(BUILD)/test_seeded_sort 17 0
+	python3 tests/test_exercise_profile.py
 
 shell: | $(BUILD)
 	$(CC) $(CFLAGS) src/minishell.c -o $(BUILD)/cshell

@@ -44,3 +44,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 ## Configurable exercise report preview
 
 After `make test`, run `./build/test_seeded_sort 17 16`. It checks all lengths from 1 through 16 with seed 17 and emits a JSON correctness record on success. Supported seeds are unsigned 32-bit values; maximum length is 1–256. Invalid arguments exit 2; a failed assertion is a test failure. Run the same seed and compiler flags to reproduce a problem. This executable tests the bundled trusted algorithms, not arbitrary user-submitted code.
+
+## Shared exercise profiles (local collaboration preview)
+
+After `make test`, run `python3 tools/exercise_profile.py examples/exercise-profile.json`. The bounded JSON profile carries schema version, ID, revision, seed and maximum exercise length. Optional `--expected-sha256 DIGEST` pins the reviewed file bytes. Output retains the profile and fingerprint. Only the bundled trusted test executable is invoked, with fixed numeric arguments and a timeout; arbitrary executable names and shell commands are not accepted. This is not a sandbox or a hosted assessment system.
