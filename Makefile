@@ -17,6 +17,8 @@ test: | $(BUILD)
 	$(BUILD)/test_lab
 	$(CC) $(CFLAGS) $(CPPFLAGS) $(CORE) tests/test_seeded_sort.c -o $(BUILD)/test_seeded_sort
 	$(BUILD)/test_seeded_sort
+	$(BUILD)/test_seeded_sort 17 16
+	! $(BUILD)/test_seeded_sort 17 0
 
 shell: | $(BUILD)
 	$(CC) $(CFLAGS) src/minishell.c -o $(BUILD)/cshell
