@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "profile_id": "lab",
+  "revision": 1,
+  "seed": 42,
+  "max_length": 256
+}
