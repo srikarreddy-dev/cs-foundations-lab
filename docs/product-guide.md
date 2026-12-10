@@ -48,3 +48,7 @@ After `make test`, run `./build/test_seeded_sort 17 16`. It checks all lengths f
 ## Shared exercise profiles (local collaboration preview)
 
 After `make test`, run `python3 tools/exercise_profile.py examples/exercise-profile.json`. The bounded JSON profile carries schema version, ID, revision, seed and maximum exercise length. Optional `--expected-sha256 DIGEST` pins the reviewed file bytes. Output retains the profile and fingerprint. Only the bundled trusted test executable is invoked, with fixed numeric arguments and a timeout; arbitrary executable names and shell commands are not accepted. This is not a sandbox or a hosted assessment system.
+
+## Audit evidence preview
+
+Run `python3 tools/exercise_profile.py examples/exercise-profile.json --receipt` after `make test`. Receipt includes the profile hash, result and bundled executable SHA-256 checked before and after execution. This does not defend against a malicious host or transient binary replacement. Verify with `verify_receipt(report, expected_sha256)` against a separate trusted anchor. No sandbox, remote assessment or signed attestation.
