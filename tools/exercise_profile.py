@@ -42,26 +42,56 @@ def load_profile(path, expected_sha256=None):
     return data, digest
 
 
-def run_profile(path, expected_sha256=None):
+def run_profile(path, expected_sha256=None, *, receipt=False):
     data, digest = load_profile(path, expected_sha256)
-    run = subprocess.run([str(ROOT / "build" / "test_seeded_sort"),
+    binary = ROOT / "build" / "test_seeded_sort"
+    before = binary_digest(binary) if receipt else None
+    run = subprocess.run([str(binary),
                           str(data["seed"]), str(data["max_length"])],
                          capture_output=True, text=True, timeout=30, check=True)
     result = json.loads(run.stdout)
     if result != {"schema_version": 1, "seed": data["seed"],
                    "exercises": data["max_length"], "passed": True}:
         raise ValueError("unexpected exercise result")
-    return {"schema_version": 1, "profile": data, "profile_sha256": digest,
-            "exercise": result}
+    report = {"schema_version": 1, "profile": data, "profile_sha256": digest,
+              "exercise": result}
+    if receipt:
+        if before != binary_digest(binary):
+            raise ValueError("exercise binary changed")
+        report["binary_sha256"] = before
+        report["receipt_sha256"] = fingerprint(report)
+    return report
+
+
+def fingerprint(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def binary_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(65536):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_receipt(report, expected_sha256):
+    try:
+        body = {key: value for key, value in report.items() if key != "receipt_sha256"}
+        return report["receipt_sha256"] == expected_sha256 == fingerprint(body)
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError):
+        return False
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("profile")
     parser.add_argument("--expected-sha256")
+    parser.add_argument("--receipt", action="store_true")
     args = parser.parse_args()
     try:
-        print(json.dumps(run_profile(args.profile, args.expected_sha256), sort_keys=True))
+        print(json.dumps(run_profile(args.profile, args.expected_sha256, receipt=args.receipt), sort_keys=True))
     except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
         print("exercise review failed: " + type(error).__name__, file=sys.stderr)
         return 2

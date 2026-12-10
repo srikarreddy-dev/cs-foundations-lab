@@ -23,6 +23,13 @@ class ProfileTests(unittest.TestCase):
             report = run_profile(path, digest)
             self.assertEqual(report["profile_sha256"], digest)
             self.assertEqual(report["exercise"]["exercises"], 16)
+            from exercise_profile import verify_receipt
+            receipt = run_profile(path, digest, receipt=True)
+            anchor = receipt["receipt_sha256"]
+            self.assertEqual(len(receipt["binary_sha256"]), 64)
+            self.assertTrue(verify_receipt(receipt, anchor))
+            receipt["exercise"]["passed"] = False
+            self.assertFalse(verify_receipt(receipt, anchor))
             path.write_bytes(raw + b" ")
             with self.assertRaises(ValueError):
                 load_profile(path, digest)
